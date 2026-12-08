@@ -4,7 +4,7 @@ Generate synthetic Scout data and load it into CloudKit Development.
 
 ## Setup
 
-Place compatible checkouts at `../scout` and `../scout-db`. Scout needs the `AggregateSeeding` trait, and ScoutDB needs aggregate seeding (merged in `9be248c`). For other paths, set `SCOUT_SEED_SCOUT_PATH` and `SCOUT_DB_SEED_PATH`.
+Place a Scout checkout with the `AggregateSeeding` trait at `../scout`, or set `SCOUT_SEED_SCOUT_PATH` to an absolute path. ScoutDB 0.5.2 or newer resolves from GitHub by default. To use a local ScoutDB checkout, set `SCOUT_DB_SEED_PATH` to its absolute path for both manifests.
 
 In Xcode, open `Package.swift` and select the **Dataset** scheme on **My Mac**.
 

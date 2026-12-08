@@ -1,6 +1,15 @@
 {
-  "originHash" : "4a8f2b01ce329270218e674ae6f28e53ffb5f4bb2044b07dc4eee5699f7d9563",
+  "originHash" : "52f35b5156ec9b7b1c43e758d75789bdc29cd64ff944bf8c4a4ca8e30b1dde5d",
   "pins" : [
+    {
+      "identity" : "scout-db",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kasianov-mikhail/scout-db.git",
+      "state" : {
+        "revision" : "9be248c968606a4857761e5930b50da482103759",
+        "version" : "0.5.2"
+      }
+    },
     {
       "identity" : "swift-log",
       "kind" : "remoteSourceControl",

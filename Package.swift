@@ -3,6 +3,8 @@
 import Foundation
 import PackageDescription
 
+let scoutDBSeedPath = ProcessInfo.processInfo.environment["SCOUT_DB_SEED_PATH"]
+
 let package = Package(
     name: "Dataset",
     platforms: [.macOS(.v13)],
@@ -11,7 +13,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: ProcessInfo.processInfo.environment["SCOUT_SEED_SCOUT_PATH"] ?? "../scout", traits: ["AggregateSeeding"]),
-        .package(path: ProcessInfo.processInfo.environment["SCOUT_DB_SEED_PATH"] ?? "../scout-db"),
+        scoutDBSeedPath.map { .package(name: "scout-db", path: $0) }
+            ?? .package(url: "https://github.com/kasianov-mikhail/scout-db.git", from: "0.5.2"),
     ],
     targets: [
         .executableTarget(

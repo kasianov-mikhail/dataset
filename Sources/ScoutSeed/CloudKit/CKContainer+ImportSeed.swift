@@ -39,7 +39,9 @@ extension CKContainer {
             throw SeedError.fullImportAlreadyStarted
         }
 
-        let destination = try await AggregateSeedDestination(container: self)
+        try await verifySeedAccount()
+        let database = SeedDestination.Database(base: publicCloudDatabase)
+        let destination = SeedDestination(database: database)
 
         try await retried {
             try await destination.prepare(owner: checkpoint.owner.uuidString)

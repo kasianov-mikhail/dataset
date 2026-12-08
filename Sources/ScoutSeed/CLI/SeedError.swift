@@ -15,6 +15,7 @@ enum SeedError: LocalizedError {
     case incompatibleCheckpoint
     case missingDevelopmentEntitlements(containerID: String)
     case missingMultiShardPilotGroup
+    case pilotMismatch
     case weeklyDirectoryExceedsRecordLimit
 
     var errorDescription: String? {
@@ -33,6 +34,8 @@ enum SeedError: LocalizedError {
             "A signed macOS executable with CloudKit Development entitlement for \(containerID) is required."
         case .missingMultiShardPilotGroup:
             "The pilot has no group with multiple shards."
+        case .pilotMismatch:
+            "The pilot did not read back the expected hourly totals."
         case .weeklyDirectoryExceedsRecordLimit:
             "A weekly group directory exceeds the CloudKit record limit."
         }

@@ -29,7 +29,7 @@ extension Checkpoint {
         if !pilotVerified {
             let start = period.start
             let records = AggregateSeedInput(in: start..<start.addingDay(7), startingAt: period.origin)
-            let batches = records.batches(week: start, shards: 2, dailyDevices: 100_000, deviceGroups: 0)
+            let batches = AggregateSeedBatch.batches(from: records, week: start, shards: 2, dailyDevices: 100_000, deviceGroups: 0)
 
             guard var pilot = batches.first(where: { $0.shards > 1 }), let group = pilot.vectors.first?.group else {
                 throw SeedError.missingMultiShardPilotGroup
@@ -87,7 +87,8 @@ extension Checkpoint {
             let isPeakWeek = index == mondays.count - 2
             let shards = isPeakWeek ? 16 : index >= mondays.count - 5 ? 8 : 2
 
-            let batches = records.batches(
+            let batches = AggregateSeedBatch.batches(
+                from: records,
                 week: monday,
                 shards: shards,
                 dailyDevices: 100_000,
@@ -95,7 +96,7 @@ extension Checkpoint {
             )
 
             let vectorCount = batches.reduce(0) { $0 + $1.vectors.count }
-            let largestDirectory = try batches.map { try $0.largestDirectoryBytes() }.max() ?? 0
+            let largestDirectory = try batches.map { try $0.largestDirectoryBytes }.max() ?? 0
 
             guard largestDirectory < 1_000_000 else {
                 throw SeedError.weeklyDirectoryExceedsRecordLimit
@@ -109,21 +110,17 @@ extension Checkpoint {
             }
 
             for batch in batches {
-                for vectors in batch.partitionedVectors {
-                    let step = batch.parts > 1 ? 1_000 : batchSize
-                    for offset in stride(from: 0, to: vectors.count, by: step) {
-                        try await writeBatch(at: cursor, journal: output.journal) {
-                            let end = min(offset + step, vectors.count)
-
-                            for requestStart in stride(from: offset, to: end, by: 200) {
-                                var chunk = batch
-                                chunk.vectors = Array(vectors[requestStart..<min(requestStart + 200, end)])
-                                let pending = chunk
-                                try await retried { try await output.destination.write(pending) }
-                            }
+                for vectors in batch.writeBatches {
+                    try await writeBatch(at: cursor, journal: output.journal) {
+                        for start in stride(from: vectors.startIndex, to: vectors.endIndex, by: 200) {
+                            var chunk = batch
+                            chunk.vectors = Array(vectors[start..<min(start + 200, vectors.endIndex)])
+                            let pending = chunk
+                            try await retried { try await output.destination.write(pending) }
                         }
-                        cursor += 1
                     }
+
+                    cursor += 1
                 }
             }
         }

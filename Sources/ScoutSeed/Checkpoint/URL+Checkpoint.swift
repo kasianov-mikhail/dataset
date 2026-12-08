@@ -7,7 +7,8 @@
 
 import Foundation
 
-private let profileVersion = 2
+// Bump when control or vector batch ordering changes. See SeedBatchOrderTests.
+let profileVersion = 2
 
 extension URL {
     var checkpoint: Checkpoint {

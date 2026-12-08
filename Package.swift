@@ -14,7 +14,19 @@ let package = Package(
         .package(path: ProcessInfo.processInfo.environment["SCOUT_DB_SEED_PATH"] ?? "../scout-db"),
     ],
     targets: [
-        .executableTarget(name: "ScoutSeed", dependencies: [.product(name: "NativeConnector", package: "scout")]),
-        .testTarget(name: "ScoutSeedTests", dependencies: ["ScoutSeed"]),
+        .executableTarget(
+            name: "ScoutSeed",
+            dependencies: [
+                .product(name: "NativeConnector", package: "scout"),
+                .product(name: "ScoutDB", package: "scout-db"),
+            ]
+        ),
+        .testTarget(
+            name: "ScoutSeedTests",
+            dependencies: [
+                "ScoutSeed",
+                .product(name: "ScoutDBTesting", package: "scout-db"),
+            ]
+        ),
     ]
 )

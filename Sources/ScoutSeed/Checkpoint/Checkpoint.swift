@@ -6,7 +6,6 @@
 // https://opensource.org/licenses/MIT.
 
 import Foundation
-@_spi(AggregateSeeding) import NativeConnector
 
 struct Checkpoint: Codable {
     let owner: UUID
@@ -34,6 +33,6 @@ struct Checkpoint: Codable {
 }
 
 struct SeedOutput {
-    let destination: AggregateSeedDestination
+    let destination: SeedDestination
     let journal: URL
 }
